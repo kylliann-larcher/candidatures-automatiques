@@ -1,0 +1,17 @@
+# Données personnelles et secrets
+config.local.yaml*
+.secrets/
+*.env
+google-token.json
+google-client.json
+# Données produites
+data/*
+!data/.gitkeep
+logs/
+STOP
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.pdf

@@ -1,0 +1,31 @@
+# Exemple de config.local.yaml (jamais commité). La page Configuration le remplit pour toi ;
+# pour le faire à la main, copier ce fichier en config.local.yaml.
+profil:
+  prenom: ""
+  nom: ""
+  email: ""               # le compte Gmail qui envoie
+  telephone: ""
+  portfolio: ""           # facultatif, ajouté à la signature
+  cv_pdf: "data/cv.pdf"   # CV joint aux mails (chemin absolu, ou relatif à ce dossier)
+  contrat: alternance     # alternance, stage ou emploi
+  recherche: ""           # ex. "Master Data & IA en alternance"
+  disponibilite: ""       # ex. "rentrée 2027"
+  rythme: ""              # ex. "3 semaines en entreprise / 1 semaine à l'école"
+  ecole: ""               # école visée, si connue
+  accord: ""              # masculin, féminin, ou vide : la lettre évite alors les accords
+  style: ""               # ta façon d'écrire, tes tournures
+  a_savoir: ""            # ce que la lettre doit mettre en avant ou taire
+recherche:
+  rayon_km: 25
+  villes:
+    - {nom: Lyon, lat: 45.758, lon: 4.8351, departement: "69"}
+  metier: data-ia         # codes à copier depuis metiers.yaml
+  romes: [M1805, M1403, M1802, M1806]
+  naf_coeur: [63.11Z, 62.01Z, 72.19Z]
+  naf_autres: [62.02A, 62.03Z, 62.09Z, 63.12Z, 58.29A, 58.29C, 70.22Z, 73.20Z]
+exclusions:
+  noms: []                # ex. employeur actuel
+  siren: []
+sheet_id: ""              # rempli par `init`
+envoi:
+  actif: false            # false = brouillons Gmail seulement ; true = envoi automatique plafonné

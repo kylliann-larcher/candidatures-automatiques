@@ -1,0 +1,45 @@
+# Modèles de métiers proposés par la page Configuration.
+# romes : codes métiers (ROME) pour La bonne alternance.
+# naf_coeur / naf_autres : secteurs d'entreprises à chercher dans l'annuaire officiel (le cœur rapporte plus de points).
+# Pour ajouter un métier : copier un bloc et changer les codes
+#   codes NAF : https://www.insee.fr/fr/information/2120875 ; codes ROME : https://www.francetravail.org
+data-ia:
+  nom: "Data et intelligence artificielle"
+  romes: [M1805, M1403, M1802, M1806]
+  naf_coeur: [63.11Z, 62.01Z, 72.19Z]
+  naf_autres: [62.02A, 62.03Z, 62.09Z, 63.12Z, 58.29A, 58.29C, 70.22Z, 73.20Z]
+developpement:
+  nom: "Développement web et logiciel"
+  romes: [M1805, M1806]
+  naf_coeur: [62.01Z, 58.29A, 58.29C]
+  naf_autres: [62.02A, 62.09Z, 63.11Z, 63.12Z, 58.29B, 58.21Z]
+systemes-reseaux:
+  nom: "Systèmes, réseaux et cybersécurité"
+  romes: [M1801, M1802, M1810]
+  naf_coeur: [62.02A, 62.02B, 62.03Z]
+  naf_autres: [62.01Z, 62.09Z, 63.11Z, 61.10Z, 61.20Z, 61.90Z]
+marketing-communication:
+  nom: "Marketing et communication"
+  romes: [M1705, E1103, E1101]
+  naf_coeur: [73.11Z, 70.21Z]
+  naf_autres: [73.12Z, 73.20Z, 63.12Z, 58.14Z, 59.11B, 82.30Z]
+graphisme-design:
+  nom: "Graphisme, design et multimédia"
+  romes: [E1205, E1104]
+  naf_coeur: [74.10Z, 73.11Z]
+  naf_autres: [62.01Z, 63.12Z, 59.11B, 18.12Z, 58.21Z]
+commerce:
+  nom: "Commerce et vente aux entreprises"
+  romes: [D1402, D1406, D1401]
+  naf_coeur: [46.51Z, 46.69B, 46.90Z]
+  naf_autres: [46.52Z, 46.73A, 62.02A, 73.11Z, 78.20Z]
+comptabilite-gestion:
+  nom: "Comptabilité et gestion"
+  romes: [M1203, M1204, M1202]
+  naf_coeur: [69.20Z]
+  naf_autres: [70.22Z, 70.10Z, 64.19Z, 66.22Z]
+ressources-humaines:
+  nom: "Ressources humaines"
+  romes: [M1501, M1502, M1503]
+  naf_coeur: [78.10Z, 78.20Z, 78.30Z]
+  naf_autres: [70.22Z, 70.10Z, 85.59A]

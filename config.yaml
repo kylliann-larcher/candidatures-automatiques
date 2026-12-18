@@ -1,0 +1,54 @@
+# Réglages communs, suivis par Git : valables pour tout le monde.
+# Tout ce qui te concerne (profil, villes, métier, exclusions) va dans config.local.yaml, rempli par la
+# page Configuration. Une valeur présente dans config.local.yaml remplace celle d'ici.
+profil:
+  contrat: alternance    # alternance, stage ou emploi
+
+recherche:
+  rayon_km: 25
+  villes: []             # {nom, lat, lon, departement}
+  metier: ""             # clé de metiers.yaml (simple repère : ce sont les codes ci-dessous qui comptent)
+  romes: []              # codes métiers pour La bonne alternance
+  diplome: ""            # filtre La bonne alternance facultatif, vide tant que le format n'est pas vérifié
+  naf_coeur: []          # secteurs d'entreprises prioritaires (annuaire officiel)
+  naf_autres: []
+  # Tranches d'effectif INSEE : 11 = 10 à 19 salariés ... 53 = 10 000 et plus (01, 02, 03 = 1 à 9)
+  tranches_effectif: ["11", "12", "21", "22", "31", "32", "41", "42", "51", "52", "53"]
+  pages_max_par_requete: 10
+  # Marqueur Sirene « opposition à la diffusion commerciale » : interdit la prospection COMMERCIALE
+  # à partir des données Sirene. Une candidature n'en est pas une ; 79 % des entreprises data/IA
+  # d'un échantillon le portent (relevé du 2026-12-17). Mettre true pour les exclure quand même.
+  exclure_opposition_prospection: false
+
+score:
+  offre_active: 50
+  recruteur_lba: 25
+  naf_coeur: 20
+  naf_autre: 10
+  taille_20_249: 10
+  mail_rh: 10
+  penalite_par_10km_apres_15: 10
+
+enrichissement:
+  pages_max: 12
+  delai_requete_s: 0.7
+  timeout_s: 10
+
+lettre:
+  modele: sonnet
+  mots_min: 120
+  mots_max: 230
+
+envoi:
+  plafond_jour: 12        # envois + relances
+  heure_debut: "08:30"
+  heure_fin: "11:30"
+  pause_min_s: 90
+  pause_max_s: 300
+  relance_1_jours_ouvres: 7
+  relance_2_jours_ouvres: 14
+  sans_reponse_jours_ouvres: 21
+  fiabilites_envoyables: [rh, générique]
+
+sheet:
+  nom: "Suivi de mes candidatures"

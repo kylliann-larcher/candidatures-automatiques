@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des entreprises · Mes candidatures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  :root {
+    --encre:#16307A; --encre-vive:#2447B8; --nuit:#0C1733; --nuit-2:#152349; --ciel:#EEF2FB; --papier:#FFFFFF;
+    --trait:#D6DEF0; --texte:#14203F; --doux:#5E6B8A; --vert:#0F8A5F; --vert-pale:#DDF3EA; --ambre:#A86300;
+    --ambre-pale:#FDF0D9; --rouge:#BE3428; --rouge-pale:#FBE4E1; --gris-pale:#EBEEF4;
+    --titre:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --corps:"Figtree", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { font:15px/1.5 var(--corps); color:var(--texte); background:var(--ciel); display:grid; grid-template-columns:410px 1fr; }
+  a { color:var(--encre-vive); }
+  :focus-visible { outline:3px solid #7FA2FF; outline-offset:2px; border-radius:6px; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+
+  .panneau { display:flex; flex-direction:column; height:100vh; min-height:0; background:var(--ciel); border-right:1px solid var(--trait); }
+  .haut { background:var(--nuit); color:#DCE4F7; padding:18px 20px 18px; }
+  .retour { color:#A9BCF0; text-decoration:none; font-size:14px; display:inline-flex; gap:6px; align-items:center; }
+  .retour:hover { color:#fff; }
+  .haut h1 { font:800 26px/1.1 var(--titre); color:#fff; margin:10px 0 4px; letter-spacing:-.01em; }
+  .haut p { margin:0; font-size:13.5px; color:#97A6CC; }
+  .villes { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .villes button { border:1px solid #34426B; background:transparent; color:#DCE4F7; border-radius:99px; padding:3px 11px; font-size:13px; }
+  .villes button:hover { background:var(--nuit-2); }
+
+  .filtres { padding:14px 20px; display:grid; gap:10px; border-bottom:1px solid var(--trait); background:var(--papier); }
+  .filtres label { font-size:13px; color:var(--doux); display:block; margin-bottom:3px; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
+  .champ { width:100%; border:1.5px solid var(--trait); border-radius:9px; padding:7px 9px; background:#fff; }
+  .champ:focus { border-color:var(--encre-vive); outline:none; }
+  input[type=range] { width:100%; accent-color:var(--encre-vive); }
+  .tri { padding:12px 20px 4px; display:grid; gap:8px; }
+  .coche { display:flex; gap:8px; align-items:center; font-size:13.5px; color:var(--texte); margin:0; }
+  .btn { border:0; border-radius:10px; padding:9px 16px; font-weight:600; background:var(--encre-vive); color:#fff; }
+  .btn:hover:not(:disabled) { background:#2F55D0; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .btn.second { background:transparent; color:var(--encre-vive); box-shadow:inset 0 0 0 1.5px var(--encre-vive); }
+  .btn.second:hover:not(:disabled) { background:#E8EEFC; }
+  .btn.large { width:100%; }
+
+  .etat { padding:10px 20px; font-size:13.5px; color:var(--doux); min-height:40px; display:flex; align-items:center; gap:8px; }
+  .attente::before { content:""; width:14px; height:14px; flex:none; border-radius:50%; border:2px solid #C9D6F8; border-top-color:var(--encre-vive); animation:tourne .9s linear infinite; display:inline-block; margin-right:8px; vertical-align:-2px; }
+  @keyframes tourne { to { transform:rotate(360deg); } }
+  .charge { cursor:progress !important; }
+  .charge::after { content:""; display:inline-block; flex:none; width:13px; height:13px; margin-left:9px; vertical-align:-2px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:tourne .8s linear infinite; }
+
+  .defile { flex:1; overflow:auto; min-height:0; padding:0 12px 16px; }
+  .resultat { display:block; width:100%; text-align:left; border:0; background:var(--papier); border-radius:12px; padding:10px 12px; margin-bottom:6px; box-shadow:0 1px 0 var(--trait); position:relative; }
+  .resultat:hover { background:#F4F7FF; }
+  .resultat.choisi { box-shadow:inset 0 0 0 2px var(--encre-vive); }
+  .resultat b { display:block; font-weight:600; padding-right:90px; }
+  .sous { font-size:13px; color:var(--doux); }
+  .statut { display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; white-space:nowrap; background:var(--vert-pale); color:var(--vert); }
+  .resultat .statut { position:absolute; top:10px; right:10px; }
+  .plus { margin:6px 0 0; }
+  .vide { text-align:center; color:var(--doux); padding:24px 12px; }
+
+  /* Fiche d'une entreprise de la carte */
+  .fiche { padding:4px 8px 8px; }
+  .fiche .arriere { border:0; background:none; color:var(--encre-vive); padding:4px 0; font-weight:600; }
+  .fiche h2 { font:800 22px/1.15 var(--titre); color:var(--encre); margin:8px 0 2px; }
+  .fiche .enseigne { color:var(--doux); margin:0 0 6px; }
+  .faits { display:grid; grid-template-columns:110px 1fr; gap:7px 10px; margin:14px 0; font-size:14.5px; }
+  .faits dt { color:var(--doux); font-size:13px; padding-top:1px; }
+  .faits dd { margin:0; overflow-wrap:anywhere; }
+  .liens { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+  .liens a { font-size:13px; text-decoration:none; border:1px solid var(--trait); background:var(--papier); border-radius:99px; padding:4px 11px; }
+  .liens a:hover { border-color:var(--encre-vive); }
+  .encart { background:var(--papier); border-radius:14px; padding:14px 16px; box-shadow:0 1px 0 var(--trait); display:grid; gap:10px; }
+  .encart h3 { font:700 16px/1.3 var(--titre); color:var(--encre); margin:0; }
+  .encart p { margin:0; font-size:13.5px; color:var(--doux); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  #carte { height:100vh; }
+  .leaflet-container { font:inherit; background:#E5EAF3; }
+  .leaflet-tooltip { font:600 13px/1.3 var(--corps); border-radius:8px; }
+  .aide-carte { position:absolute; z-index:500; top:14px; left:50%; transform:translateX(-50%); background:var(--nuit); color:#fff; font-size:13.5px; padding:7px 14px; border-radius:99px; pointer-events:none; box-shadow:0 8px 20px -8px rgba(12,23,51,.5); }
+  .legende { position:absolute; z-index:500; bottom:22px; right:14px; background:var(--papier); border-radius:10px; padding:8px 12px; font-size:13px; box-shadow:0 8px 20px -10px rgba(12,23,51,.45); display:grid; gap:4px; }
+  .legende i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; vertical-align:-1px; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
+  .zone-carte { position:relative; }
+
+  .toast { position:fixed; bottom:22px; left:50%; transform:translate(-50%, 20px); background:var(--nuit); color:#fff; padding:11px 18px; border-radius:12px; opacity:0; transition:opacity .2s, transform .2s; z-index:1000; pointer-events:none; }
+  .toast.visible { opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns:1fr; grid-template-rows:55vh auto; }
+    .zone-carte { order:-1; }
+    #carte { height:55vh; }
+    .panneau { height:auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<section class="panneau" aria-label="Recherche par zone">
+  <div class="haut">
+    <a class="retour" href="/">← Suivi des candidatures</a>
+    <h1>Explorer une zone</h1>
+    <p>Clique sur la carte pour placer le cercle, puis lance la recherche. Les entreprises viennent de l'annuaire officiel (établissements ouverts qui emploient).</p>
+    <div class="villes" id="villes"></div>
+  </div>
+
+  <form class="filtres" id="filtres">
+    <div class="deux">
+      <div><label for="secteur">Chercher dans</label>
+        <select class="champ" id="secteur">
+          <option value="tous" selected>Tous les secteurs</option>
+          <optgroup label="Un seul grand secteur" id="sections"></optgroup>
+          <optgroup label="Numérique (déjà ajouté par « Chercher des entreprises »)">
+            <option value="coeur">Mes secteurs prioritaires</option>
+            <option value="numerique">Tous mes secteurs</option>
+          </optgroup>
+        </select></div>
+      <div><label for="rayon">Rayon : <b id="rayonVal">3 km</b></label><input type="range" id="rayon" min="1" max="20" step="1" value="3"></div>
+    </div>
+    <label class="coche"><input type="checkbox" id="petites"> Inclure les entreprises de moins de 10 salariés</label>
+    <button class="btn large" id="btnChercher">Chercher dans ce cercle</button>
+  </form>
+
+  <div class="tri" id="tri" hidden>
+    <input class="champ" type="search" id="fTexte" placeholder="Filtrer : nom, activité…" aria-label="Filtrer par nom ou activité">
+    <div class="deux">
+      <select class="champ" id="fSecteur" aria-label="Grand secteur"></select>
+      <select class="champ" id="fTaille" aria-label="Taille">
+        <option value="">Toutes les tailles</option><option value="0-9">Moins de 10 ou inconnue</option>
+        <option value="10-49">10 à 49 salariés</option><option value="50-249">50 à 249 salariés</option>
+        <option value="250-999">250 à 999 salariés</option><option value="1000-">1 000 et plus</option>
+      </select>
+    </div>
+    <label class="coche"><input type="checkbox" id="masquer"> Masquer celles déjà dans mon suivi</label>
+  </div>
+  <div class="etat" id="etat" aria-live="polite"></div>
+  <div class="defile" id="defile"></div>
+</section>
+
+<div class="zone-carte">
+  <div id="carte" role="application" aria-label="Carte des entreprises"></div>
+  <div class="aide-carte" id="aideCarte">Clique pour déplacer la zone de recherche</div>
+  <div class="legende"><span><i style="background:#2447B8"></i>Pas encore suivie</span><span><i style="background:#0F8A5F"></i>Déjà dans le Sheet</span></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COULEURS = { neuf:"#2447B8", suivi:"#0F8A5F" };
+
+function toast(t) { const m = $("#toast"); m.textContent = t; m.classList.add("visible"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("visible"), 3600); }
+
+/* Chargement : le bouton cliqué tourne tant que sa requête n'a pas répondu. */
+let boutonClique = null;
+document.addEventListener("click", e => { boutonClique = e.target.closest("button, a.btn"); }, true);
+function occupe(b, oui) { if (!b) return; b.classList.toggle("charge", oui); oui ? b.setAttribute("aria-busy", "true") : b.removeAttribute("aria-busy"); }
+
+async function api(chemin, corps) {
+  const b = corps === undefined ? null : boutonClique; boutonClique = null;
+  occupe(b, true);
+  try {
+    const opts = corps === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Alternance":"1"}, body:JSON.stringify(corps)};
+    const r = await fetch(chemin, opts).catch(() => { throw new Error("L'interface ne répond pas : relance interface.bat."); });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erreur === "inconnu" ? "Fonction absente du serveur : relance interface.bat." : (d.erreur || ("erreur " + r.status)));
+    return d;
+  } finally { occupe(b, false); }
+}
+
+/* État : la zone, les points chargés, l'entreprise ouverte */
+let centre = [43.2965, 5.3698], points = [], total = 0, suivante = null, choisi = null, requete = null, enCours = false;
+const carte = L.map("carte", {zoomControl:true}).setView(centre, 13);
+L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", {
+  maxZoom:19, minZoom:6,
+  attribution:'Plan IGN &copy; <a href="https://geoservices.ign.fr/">IGN</a> · Annuaire des entreprises',
+}).addTo(carte);
+const cercle = L.circle(centre, {radius:3000, color:"#2447B8", weight:2, fillColor:"#2447B8", fillOpacity:.06, dashArray:"6 6"}).addTo(carte);
+const pointCentre = L.circleMarker(centre, {radius:5, color:"#16307A", fillColor:"#fff", fillOpacity:1, weight:2, interactive:false}).addTo(carte);
+const calque = L.layerGroup().addTo(carte);
+const marqueurs = new Map();
+
+function rayonKm() { return +$("#rayon").value; }
+function placerCercle(latlng) {
+  centre = [latlng.lat ?? latlng[0], latlng.lng ?? latlng[1]];
+  cercle.setLatLng(centre); pointCentre.setLatLng(centre);
+}
+
+carte.on("click", e => { placerCercle(e.latlng); $("#aideCarte").textContent = "Zone déplacée : lance la recherche"; });
+$("#rayon").addEventListener("input", () => { $("#rayonVal").textContent = rayonKm() + " km"; cercle.setRadius(rayonKm() * 1000); });
+
+/* Recherche */
+const NOUVELLES_VOULUES = 15, APPELS_MAX = 5;  // au plus ~500 entreprises lues par clic
+
+async function chercher(page) {
+  if (enCours) return;
+  const nouvelle = !page;
+  if (nouvelle) requete = {lat:centre[0], lon:centre[1], rayon:rayonKm(), secteur:$("#secteur").value, petites:$("#petites").checked};
+  const b = boutonClique; boutonClique = null;
+  enCours = true; $("#btnChercher").disabled = true; occupe(b, true);
+  try {
+    if (nouvelle) { points = []; choisi = null; dessiner(); }
+    const avant = visibles().length;
+    let p = page || 1;
+    for (let appel = 1; appel <= APPELS_MAX && p; appel++) {
+      $("#etat").innerHTML = `<span class="attente">${appel === 1 ? "Recherche dans l'annuaire…"
+        : `${points.length} entreprises lues, ${visibles().length} gardées par tes filtres : lecture de la suite…`}</span>`;
+      const r = await api("/api/zone", {...requete, page: p});
+      const connus = new Set(points.map(x => x.SIREN));
+      points = points.concat(r.points.filter(x => !connus.has(x.SIREN))).sort((a, b) => a.distance - b.distance);
+      total = r.total; suivante = p = r.suivante;
+      majSecteurs();
+      if (!filtreActif() || visibles().length - avant >= NOUVELLES_VOULUES) break;
+    }
+    dessiner();
+    if (nouvelle) carte.fitBounds(cercle.getBounds(), {padding:[30, 30]});
+    $("#aideCarte").textContent = "Clique sur un point pour voir l'entreprise, ou ailleurs pour déplacer la zone";
+  } catch (e) {
+    $("#etat").textContent = "La recherche a échoué : " + e.message;
+  } finally {
+    enCours = false; $("#btnChercher").disabled = false; occupe(b, false);
+  }
+}
+
+function effectif(p) { const n = parseInt((p.Taille || "").replace(/\s/g, ""), 10); return isNaN(n) ? 0 : n; }
+function visibles() {
+  const q = $("#fTexte").value.trim().toLowerCase(), sec = $("#fSecteur").value, taille = $("#fTaille").value;
+  const [min, max] = taille ? taille.split("-").map(x => x === "" ? Infinity : +x) : [0, Infinity];
+  return points.filter(p => !($("#masquer").checked && p.deja)
+    && (!sec || p.section_libelle === sec)
+    && (!taille || (effectif(p) >= min && effectif(p) <= max))
+    && (!q || [p.Entreprise, p.enseigne, p.naf_libelle, p.section_libelle, p.Adresse].join(" ").toLowerCase().includes(q)));
+}
+function filtreActif() { return $("#masquer").checked || $("#fTexte").value.trim() || $("#fSecteur").value || $("#fTaille").value; }
+
+/* Liste des grands secteurs présents dans les résultats, avec leur nombre */
+function majSecteurs() {
+  const n = {}; points.forEach(p => n[p.section_libelle] = (n[p.section_libelle] || 0) + 1);
+  const choix = $("#fSecteur").value;
+  $("#fSecteur").innerHTML = `<option value="">Tous les secteurs (${points.length})</option>` +
+    Object.entries(n).sort((a, b) => b[1] - a[1]).map(([s, k]) => `<option value="${esc(s)}">${esc(s)} (${k})</option>`).join("");
+  $("#fSecteur").value = n[choix] ? choix : "";
+  $("#tri").hidden = !points.length;
+}
+
+function dessiner() {
+  calque.clearLayers(); marqueurs.clear();
+  const vis = visibles();
+  for (const p of vis) {
+    const m = L.circleMarker([p.lat, p.lon], styleMarqueur(p)).addTo(calque);
+    m.bindTooltip(esc(p.enseigne || p.Entreprise), {direction:"top", offset:[0, -6]});
+    m.on("click", ev => { L.DomEvent.stopPropagation(ev); ouvrir(p.SIREN); });
+    marqueurs.set(p.SIREN, m);
+  }
+  const masquees = points.length - vis.length;
+  const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const suiviesVis = vis.filter(p => p.deja).length;
+  $("#etat").textContent = !points.length ? "" : (masquees
+    ? `${pl(vis.length, "entreprise")} sur ${points.length} lues (${masquees} écartée${masquees > 1 ? "s" : ""} par tes filtres)`
+    : pl(vis.length, "entreprise")) + (suiviesVis ? `, dont ${suiviesVis} déjà dans ton suivi` : "") + ".";
+  if (choisi) return montrerFiche();
+  const liste = vis.map(p => `<button class="resultat" data-s="${esc(p.SIREN)}">
+      <b>${esc(p.enseigne || p.Entreprise)}</b>
+      <span class="sous">${[p.naf_libelle || p.section_libelle, p.Taille && p.Taille + " salariés", p.distance + " km"].filter(Boolean).map(esc).join(" · ")}</span>
+      ${p.deja ? `<span class="statut">${esc(p.statut || "suivie")}</span>` : ""}</button>`).join("");
+  const vide = vis.length ? "" : `<p class="vide">${
+      points.length ? `Aucune des ${points.length} entreprises lues ne passe tes filtres. Change-les${suivante ? ", ou lis la suite avec « Voir plus »" : ""}.`
+      : requete ? "Aucune entreprise dans ce cercle avec ces filtres. Agrandis le rayon, change de secteur ou coche « moins de 10 salariés »."
+      : "Place le cercle et lance la recherche."}</p>`;
+  $("#defile").innerHTML = liste + vide + (suivante ? `<button class="btn second large plus" id="btnPlus">Voir plus d'entreprises</button>` : "");
+}
+
+function styleMarqueur(p) {
+  const actif = choisi === p.SIREN;
+  return {radius: actif ? 10 : 7, color:"#fff", weight: actif ? 3 : 2, fillColor: p.deja ? COULEURS.suivi : COULEURS.neuf, fillOpacity: actif ? 1 : .88};
+}
+
+/* Fiche d'une entreprise */
+function ouvrir(siren) {
+  const precedent = choisi; choisi = siren;
+  [precedent, siren].forEach(s => { const m = marqueurs.get(s), p = points.find(x => x.SIREN === s); if (m && p) { m.setStyle(styleMarqueur(p)); if (s === siren) m.bringToFront(); } });
+  const p = points.find(x => x.SIREN === siren);
+  if (p && !carte.getBounds().contains([p.lat, p.lon])) carte.panTo([p.lat, p.lon]);
+  montrerFiche();
+}
+
+function fermerFiche() {
+  const s = choisi; choisi = null;
+  const m = marqueurs.get(s), p = points.find(x => x.SIREN === s); if (m && p) m.setStyle(styleMarqueur(p));
+  dessiner();
+  const b = document.querySelector(`.resultat[data-s="${s}"]`); if (b) { b.focus(); b.scrollIntoView({block:"nearest"}); }
+}
+
+function montrerFiche() {
+  const p = points.find(x => x.SIREN === choisi);
+  if (!p) { choisi = null; return dessiner(); }
+  const q = encodeURIComponent;
+  const faits = [
+    ["Activité", [p.naf_libelle, p.section_libelle, p["Secteur (NAF)"]].filter(Boolean).join(", ")],
+    ["Effectif", p.Taille && p.Taille + " salariés"],
+    ["Adresse", p.Adresse + (p.siege ? " (siège)" : "")],
+    ["Distance", `${p.distance} km du centre du cercle`],
+    ["Catégorie", {PME:"PME", ETI:"Entreprise de taille intermédiaire", GE:"Grande entreprise"}[p.categorie] || p.categorie],
+    ["Créée en", p.creation],
+    ["Établissements", p.etablissements > 1 && `${p.etablissements} ouverts en France`],
+    ["Dirigeants", p.dirigeants.length && p.dirigeants.map(esc).join("<br>")],
+    ["SIREN", p.SIREN],
+  ].filter(x => x[1]);
+  const nomRecherche = p.enseigne || p.Entreprise;
+  $("#defile").innerHTML = `<div class="fiche">
+    <button class="arriere" id="btnArriere">← Retour à la liste</button>
+    <h2>${esc(p.Entreprise)}</h2>
+    ${p.enseigne ? `<p class="enseigne">Enseigne : ${esc(p.enseigne)}</p>` : ""}
+    ${p.deja ? `<span class="statut">Déjà suivie : ${esc(p.statut || "sans statut")}</span>` : ""}
+    <dl class="faits">${faits.map(([k, v]) => `<dt>${k}</dt><dd>${k === "Dirigeants" ? v : esc(v)}</dd>`).join("")}</dl>
+    <div class="liens">
+      <a target="_blank" rel="noopener" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${q(p.SIREN)}">Fiche officielle</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q('"' + nomRecherche + '" ' + p.Ville)}">Chercher sur le web</a>
+      <a target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/companies/?keywords=${q(nomRecherche)}">LinkedIn</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q(p.Adresse)}">Plan</a>
+    </div>
+    ${p.deja ? `<div class="encart"><h3>Elle est déjà dans ton suivi</h3>
+        <p>Ouvre sa fiche pour lancer la recherche de contacts, écrire la lettre et candidater.</p>
+        <div class="actions"><a class="btn" style="text-decoration:none" href="/#fiche=${q(p.SIREN)}">Ouvrir sa fiche</a></div></div>`
+      : `<div class="encart"><h3>Candidater</h3>
+        <p>L'entreprise est ajoutée au Sheet, puis Claude cherche sur le web son site, son mail de recrutement et ses offres (1 à 3 minutes). La lettre et l'envoi se font ensuite depuis sa fiche, avec tes garde-fous habituels.</p>
+        <div><label for="precisions" class="sous">Ce que tu sais d'elle (facultatif)</label>
+          <input class="champ" id="precisions" value="${esc(p.enseigne ? "Enseigne : " + p.enseigne : "")}" placeholder="Produit, équipe, personne à contacter…"></div>
+        <div class="actions"><button class="btn" id="btnAjouter">Ajouter et chercher ses contacts</button>
+          <button class="btn second" id="btnAjouterSeul" title="Elle passera dans « Trouver les mails » avec les autres">Ajouter seulement</button></div></div>`}
+  </div>`;
+  $("#btnArriere").focus({preventScroll:true});
+}
+
+async function ajouter(avecRecherche) {
+  const p = points.find(x => x.SIREN === choisi);
+  if (!p) return;
+  const b = $(avecRecherche ? "#btnAjouter" : "#btnAjouterSeul");
+  document.querySelectorAll("#btnAjouter, #btnAjouterSeul").forEach(x => x.disabled = true);
+  occupe(b, true); b.textContent = "Ajout au Sheet…"; boutonClique = null;
+  try {
+    await api("/api/ajouter", {candidat: p});
+  } catch (e) {
+    toast(e.message); return montrerFiche();
+  }
+  p.deja = true; p.statut = "à enrichir";
+  const m = marqueurs.get(p.SIREN); if (m) m.setStyle(styleMarqueur(p));
+  if (!avecRecherche) { toast(`${p.enseigne || p.Entreprise} ajoutée au Sheet.`); return montrerFiche(); }
+  b.textContent = "Lancement de la recherche…";
+  try {
+    await api("/api/avancee", {siren: p.SIREN, precisions: ($("#precisions")?.value || "").trim()});
+    location.href = "/#fiche=" + encodeURIComponent(p.SIREN);
+  } catch (e) {
+    toast(`Ajoutée au Sheet, mais la recherche n'a pas démarré : ${e.message}`);
+    montrerFiche();
+  }
+}
+
+/* Branchements */
+$("#filtres").addEventListener("submit", e => { e.preventDefault(); chercher(); });
+["#masquer", "#fSecteur", "#fTaille"].forEach(s => $(s).addEventListener("change", dessiner));
+$("#fTexte").addEventListener("input", dessiner);
+$("#defile").addEventListener("click", e => {
+  const r = e.target.closest(".resultat"); if (r) return ouvrir(r.dataset.s);
+  if (e.target.id === "btnPlus") return chercher(suivante);
+  if (e.target.id === "btnArriere") return fermerFiche();
+  if (e.target.id === "btnAjouter") return ajouter(true);
+  if (e.target.id === "btnAjouterSeul") return ajouter(false);
+});
+$("#defile").addEventListener("mouseover", e => { const r = e.target.closest(".resultat"); if (r) marqueurs.get(r.dataset.s)?.openTooltip(); });
+$("#defile").addEventListener("mouseout", e => { const r = e.target.closest(".resultat"); if (r) marqueurs.get(r.dataset.s)?.closeTooltip(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && choisi) fermerFiche(); });
+
+(async () => {
+  try {
+    const r = await api("/api/zone");
+    if (r.sections) {
+      const choix = $("#secteur").value;
+      $("#sections").innerHTML = r.sections.map(s => `<option value="section:${esc(s.code)}">${esc(s.nom)}</option>`).join("");
+      $("#secteur").value = choix;
+    }
+    $("#villes").innerHTML = r.villes.map((v, i) => `<button type="button" data-i="${i}">${esc(v.nom)}</button>`).join("");
+    $("#villes").addEventListener("click", e => {
+      const b = e.target.closest("[data-i]"); if (!b) return;
+      const v = r.villes[+b.dataset.i]; placerCercle([v.lat, v.lon]); carte.setView(centre, 13); chercher();
+    });
+    if (r.villes[0]) { placerCercle([r.villes[0].lat, r.villes[0].lon]); carte.setView(centre, 13); }
+  } catch (e) { /* les villes sont un raccourci : la carte marche sans */ }
+  chercher();
+})();
+</script>
+</body>
+</html>

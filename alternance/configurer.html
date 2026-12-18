@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · Mes candidatures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --encre:#16307A; --encre-vive:#2447B8; --nuit:#0C1733; --ciel:#EEF2FB; --papier:#FFFFFF; --trait:#D6DEF0; --texte:#14203F;
+    --doux:#5E6B8A; --vert:#0F8A5F; --vert-pale:#DDF3EA; --ambre:#A86300; --ambre-pale:#FDF0D9;
+    --titre:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --corps:"Figtree", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 var(--corps); color:var(--texte); background:var(--ciel); }
+  a { color:var(--encre-vive); }
+  :focus-visible { outline:3px solid #7FA2FF; outline-offset:2px; border-radius:6px; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  header.haut { background:var(--nuit); color:#C9D6F8; padding:28px 20px; }
+  header.haut > div, main { max-width:820px; margin:0 auto; }
+  header.haut h1 { font:800 30px/1.1 var(--titre); color:#fff; margin:0 0 8px; }
+  header.haut p { margin:0; max-width:62ch; }
+  header.haut a { color:#fff; }
+  main { padding:22px 20px 110px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+  section { background:var(--papier); border-radius:16px; padding:20px 22px; box-shadow:0 1px 0 var(--trait); min-width:0; }
+  h2 { font:700 19px/1.25 var(--titre); color:var(--encre); margin:0 0 4px; }
+  h3 { font:600 15px/1.3 var(--corps); margin:0; }
+  .intro { margin:0 0 14px; color:var(--doux); font-size:14px; }
+  .grille { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 14px; }
+  .large { grid-column:1 / -1; }
+  label { display:block; font-size:13px; color:var(--doux); margin-bottom:4px; }
+  .champ { width:100%; border:1.5px solid var(--trait); border-radius:9px; padding:8px 10px; background:#fff; }
+  textarea.champ { resize:vertical; min-height:76px; }
+  .aide { font-size:13px; color:var(--doux); margin:4px 0 0; }
+  .btn { border:0; border-radius:10px; padding:9px 16px; font-weight:600; background:var(--encre-vive); color:#fff; }
+  .btn:hover { background:#2F55D0; }
+  .btn.second { background:transparent; color:var(--encre-vive); box-shadow:inset 0 0 0 1.5px var(--encre-vive); }
+  .btn.second:hover { background:#E8EEFC; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .puces { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; padding:0; list-style:none; }
+  .puces li { background:#E3EAFE; color:var(--encre); border-radius:99px; padding:4px 6px 4px 13px; font-weight:500; display:flex; align-items:center; gap:6px; }
+  .puces button { border:0; background:none; width:24px; height:24px; border-radius:50%; line-height:1; }
+  .puces button:hover { background:#C9D6F8; }
+  .cherche { position:relative; }
+  .propositions { position:absolute; z-index:5; left:0; right:0; top:100%; margin-top:4px; background:#fff; border:1px solid var(--trait); border-radius:10px; box-shadow:0 14px 30px -14px rgba(20,32,63,.4); overflow:hidden; }
+  .propositions button { display:block; width:100%; text-align:left; border:0; background:none; padding:9px 12px; }
+  .propositions button:hover, .propositions button:focus { background:#EEF3FF; }
+  details { margin-top:14px; }
+  summary { cursor:pointer; color:var(--encre-vive); font-weight:500; }
+  details[open] summary { margin-bottom:10px; }
+  .acces { display:grid; gap:10px; border-top:1px solid var(--trait); padding:16px 0; }
+  .acces:first-of-type { border-top:0; }
+  .acces:last-child { padding-bottom:0; }
+  .acces header { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .acces p, .acces ol { margin:0; font-size:14px; }
+  .acces ol { padding-left:20px; display:grid; gap:5px; }
+  .etat { font-size:12.5px; font-weight:600; border-radius:99px; padding:2px 10px; background:var(--ambre-pale); color:var(--ambre); }
+  .etat.ok { background:var(--vert-pale); color:var(--vert); }
+  .ligne { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .ligne .champ { flex:1; min-width:200px; }
+  input[type=file] { max-width:100%; }
+  pre { margin:0; background:var(--nuit); color:#CFD9F2; border-radius:10px; padding:10px 14px; font:12.5px/1.5 Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .barre { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--trait); padding:12px 20px; }
+  .barre > div { max-width:820px; margin:0 auto; display:flex; gap:14px; align-items:center; }
+  .barre span { flex:1; font-size:14px; color:var(--doux); }
+  [hidden] { display:none !important; }
+  @media (max-width: 620px) { .grille { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<header class="haut"><div>
+  <h1>Configuration</h1>
+  <p>Remplis ces réglages une fois, puis connecte ton compte Google. Au départ, aucun mail ne part tout seul : le programme prépare des brouillons dans ton Gmail. <a href="/" id="retour" hidden>Revenir aux candidatures</a></p>
+</div></header>
+
+<main>
+  <section>
+    <h2>1. Toi</h2>
+    <p class="intro">Sert à signer les mails et à écrire les lettres.</p>
+    <div class="grille">
+      <div><label for="prenom">Prénom</label><input class="champ" id="prenom" data-p autocomplete="given-name"></div>
+      <div><label for="nom">Nom</label><input class="champ" id="nom" data-p autocomplete="family-name"></div>
+      <div><label for="email">Adresse Gmail qui envoie</label><input class="champ" id="email" data-p type="email" autocomplete="email"></div>
+      <div><label for="telephone">Téléphone</label><input class="champ" id="telephone" data-p type="tel" autocomplete="tel"></div>
+      <div class="large"><label for="portfolio">Portfolio ou LinkedIn (facultatif)</label><input class="champ" id="portfolio" data-p placeholder="https://"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Ce que tu cherches</h2>
+    <p class="intro">Ces mots sont repris dans l'objet des mails, les lettres et les relances.</p>
+    <div class="grille">
+      <div><label for="contrat">Type de contrat</label><select class="champ" id="contrat" data-p><option value="alternance">Alternance</option><option value="stage">Stage</option><option value="emploi">Emploi</option></select></div>
+      <div><label for="metier">Métier</label><select class="champ" id="metier"></select></div>
+      <div><label for="recherche">Ta recherche en quelques mots</label><input class="champ" id="recherche" data-p placeholder="Master Data & IA en alternance"></div>
+      <div><label for="disponibilite">Disponibilité</label><input class="champ" id="disponibilite" data-p placeholder="rentrée 2027"></div>
+      <div data-alternance><label for="rythme">Rythme (facultatif)</label><input class="champ" id="rythme" data-p placeholder="3 semaines en entreprise, 1 semaine à l'école"></div>
+      <div data-alternance><label for="ecole">École (facultatif)</label><input class="champ" id="ecole" data-p></div>
+    </div>
+    <details id="codes"><summary>Choisir moi-même les secteurs d'entreprises</summary>
+      <div class="grille">
+        <div class="large"><label for="naf_coeur">Secteurs prioritaires (codes NAF)</label><input class="champ" id="naf_coeur"></div>
+        <div class="large"><label for="naf_autres">Autres secteurs (codes NAF)</label><input class="champ" id="naf_autres"></div>
+        <div class="large" data-alternance><label for="romes">Métiers pour La bonne alternance (codes ROME)</label><input class="champ" id="romes"></div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>3. Ton CV</h2>
+    <p class="intro">Le PDF est joint aux mails. Son texte sert à écrire les lettres : relis-le, l'extraction peut mélanger des lignes.</p>
+    <div class="ligne"><input type="file" id="cv" accept="application/pdf,.pdf" aria-label="CV en PDF"><span class="etat" id="etatCv"></span></div>
+    <div style="margin-top:12px"><label for="cv_texte">Texte du CV</label><textarea class="champ" id="cv_texte" rows="9"></textarea></div>
+  </section>
+
+  <section>
+    <h2>4. Où chercher</h2>
+    <p class="intro">Les entreprises sont cherchées autour de chaque ville.</p>
+    <div class="grille">
+      <div class="cherche"><label for="ville">Ajouter une ville</label><input class="champ" id="ville" autocomplete="off" placeholder="Commence à taper son nom"><div class="propositions" id="propositions" hidden></div></div>
+      <div><label for="rayon">Rayon autour de chaque ville (km)</label><input class="champ" id="rayon" type="number" min="1" max="100"></div>
+    </div>
+    <ul class="puces" id="villes"></ul>
+  </section>
+
+  <section>
+    <h2>5. Tes lettres</h2>
+    <p class="intro">Facultatif, mais une lettre te ressemblera davantage.</p>
+    <div class="grille">
+      <div class="large"><label for="style">Ta façon d'écrire</label><textarea class="champ" id="style" data-p placeholder="Vouvoiement, phrases courtes. J'aime commencer par…"></textarea></div>
+      <div class="large"><label for="a_savoir">Ce que la lettre doit mettre en avant, ou taire</label><textarea class="champ" id="a_savoir" data-p placeholder="Mon stage de 2026 compte comme expérience. Ne pas parler de…"></textarea></div>
+      <div><label for="accord">Accorder les lettres au</label><select class="champ" id="accord" data-p><option value="">Éviter les accords</option><option value="féminin">Féminin</option><option value="masculin">Masculin</option></select></div>
+      <div class="large"><label for="exclusions">Entreprises à ne jamais contacter (une par ligne, nom ou SIREN)</label><textarea class="champ" id="exclusions" placeholder="Mon employeur actuel"></textarea></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Les accès</h2>
+    <div class="acces">
+      <header><h3>Claude Code</h3><span class="etat" id="aClaude"></span></header>
+      <p>Il écrit les lettres avec ton abonnement Claude. <a href="https://code.claude.com/docs/fr/setup" target="_blank" rel="noopener">Installe-le</a>, lance <code>claude</code> une fois dans un terminal pour te connecter, puis recharge cette page.</p>
+    </div>
+    <div class="acces">
+      <header><h3>Google (Gmail et Sheets)</h3><span class="etat" id="aGoogle"></span></header>
+      <p>Gratuit. C'est l'étape la plus longue, à faire une seule fois.</p>
+      <ol>
+        <li>Sur <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a>, crée un projet.</li>
+        <li>Active <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail</a>, <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank" rel="noopener">Sheets</a> et <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Drive</a>.</li>
+        <li>Configure l'<a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">écran de consentement</a> : type Externe, avec ton adresse Gmail comme utilisateur test.</li>
+        <li>Crée un <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">client</a> « Application de bureau » et télécharge le JSON dans la fenêtre qui s'ouvre juste après.</li>
+        <li>Donne ce fichier ici, puis connecte ton compte.</li>
+      </ol>
+      <div class="ligne"><input type="file" id="clientGoogle" accept="application/json,.json" aria-label="Fichier JSON du client Google"><span class="etat" id="aClient"></span></div>
+      <div class="ligne"><button class="btn" id="connecter" type="button">Connecter mon compte Google</button><span class="aide" id="etatConnexion" role="status"></span></div>
+      <pre id="sortie" hidden></pre>
+    </div>
+    <div class="acces" data-alternance>
+      <header><h3>La bonne alternance (facultatif)</h3><span class="etat" id="aLba"></span></header>
+      <p>Ajoute les offres d'alternance publiées. Crée un compte sur <a href="https://api.apprentissage.beta.gouv.fr" target="_blank" rel="noopener">api.apprentissage.beta.gouv.fr</a> et génère un jeton.</p>
+      <div class="ligne"><input class="champ" type="password" id="cleLba" autocomplete="off" placeholder="Colle le jeton" aria-label="Jeton La bonne alternance"><button class="btn second" id="enregistrerLba" type="button">Enregistrer le jeton</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="barre"><div><span id="message" role="status"></span><button class="btn" id="enregistrer" type="button">Enregistrer</button></div></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let E = null, villes = [], modifie = false;
+
+function dire(t) { $("#message").textContent = t; }
+function change() { modifie = true; dire("Modifications non enregistrées."); }
+async function api(chemin, corps) {
+  const opts = corps === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Alternance":"1"}, body:JSON.stringify(corps)};
+  const r = await fetch(chemin, opts).catch(() => { throw new Error("Le programme ne répond pas : relance interface.bat."); });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erreur || ("Erreur " + r.status));
+  return d;
+}
+const liste = s => s.split(/[\s,;]+/).filter(Boolean);
+function pastille(id, ok, oui, non) { const e = $(id); e.textContent = ok ? oui : non; e.classList.toggle("ok", ok); }
+
+function etats() {
+  const a = E.acces;
+  pastille("#etatCv", !E.manques.includes("CV en PDF"), "CV enregistré", "Aucun CV");
+  pastille("#aClaude", a.claude, "Trouvé", "Introuvable");
+  pastille("#aClient", a.google_client, "Fichier reçu", "Fichier manquant");
+  pastille("#aGoogle", a.google, "Connecté", "À connecter");
+  pastille("#aLba", a.lba, "Jeton enregistré", "Sans jeton");
+  $("#connecter").textContent = a.google ? "Vérifier la connexion Google" : "Connecter mon compte Google";
+  $("#retour").hidden = !(a.google && !E.manques.length);
+  if (!modifie) dire(E.manques.length ? "Il manque : " + E.manques.join(", ") + "." : a.google ? "Tout est prêt." : "Réglages complets. Il reste à connecter Google.");
+}
+function afficherVilles() {
+  $("#villes").innerHTML = villes.map((v, i) => `<li>${esc(v.nom)} (${esc(v.departement)})<button type="button" data-i="${i}" aria-label="Retirer ${esc(v.nom)}">✕</button></li>`).join("");
+}
+function selonContrat() { $$("[data-alternance]").forEach(e => e.hidden = $("#contrat").value !== "alternance"); }
+function codes(m) { for (const k of ["naf_coeur", "naf_autres", "romes"]) $("#" + k).value = (m[k] || []).join(", "); }
+
+async function charger() {
+  E = await api("/api/configuration");
+  $$("[data-p]").forEach(c => c.value = E.profil[c.id]);
+  if (!$("#contrat").value) $("#contrat").value = "alternance";
+  $("#metier").innerHTML = `<option value="">Choisis un métier</option>` + Object.entries(E.metiers).map(([k, m]) => `<option value="${esc(k)}">${esc(m.nom)}</option>`).join("") + `<option value="autre">Autre (codes à saisir)</option>`;
+  $("#metier").value = E.recherche.metier || (E.recherche.naf_coeur.length ? "autre" : "");
+  codes(E.recherche);
+  $("#rayon").value = E.recherche.rayon_km;
+  $("#exclusions").value = E.exclusions.join("\n");
+  $("#cv_texte").value = E.cv_texte;
+  villes = E.recherche.villes; afficherVilles(); selonContrat(); etats();
+}
+async function rafraichir() { E = await api("/api/configuration"); etats(); }
+
+async function enregistrer() {
+  const profil = {}; $$("[data-p]").forEach(c => profil[c.id] = c.value);
+  await api("/api/configuration", {profil, cv_texte: $("#cv_texte").value, exclusions: $("#exclusions").value.split("\n"),
+    recherche: {rayon_km: $("#rayon").value, villes, metier: $("#metier").value, naf_coeur: liste($("#naf_coeur").value),
+                naf_autres: liste($("#naf_autres").value), romes: liste($("#romes").value)}});
+  modifie = false;
+  await rafraichir();
+  dire("Enregistré. " + $("#message").textContent);
+}
+const essayer = f => async e => { try { await f(e); } catch (x) { dire(x.message); } };
+
+$("#enregistrer").addEventListener("click", essayer(enregistrer));
+document.addEventListener("input", e => { if (!["ville", "cleLba", "cv", "clientGoogle"].includes(e.target.id)) change(); });
+window.addEventListener("beforeunload", e => { if (modifie) e.preventDefault(); });
+$("#contrat").addEventListener("change", selonContrat);
+$("#metier").addEventListener("change", e => {
+  if (e.target.value === "autre") { $("#codes").open = true; $("#naf_coeur").focus(); }
+  else codes(E.metiers[e.target.value] || {});
+});
+
+/* Villes : annuaire officiel des communes */
+let attente = null, trouvees = [];
+$("#ville").addEventListener("input", e => {
+  clearTimeout(attente);
+  const q = e.target.value.trim();
+  if (q.length < 2) { $("#propositions").hidden = true; return; }
+  attente = setTimeout(essayer(async () => {
+    const r = await fetch("https://geo.api.gouv.fr/communes?fields=nom,centre,codeDepartement&boost=population&limit=6&nom=" + encodeURIComponent(q))
+      .catch(() => { throw new Error("Recherche de ville impossible : vérifie ta connexion."); });
+    if (!r.ok) throw new Error("Recherche de ville indisponible, réessaie dans un instant.");
+    trouvees = await r.json();
+    $("#propositions").innerHTML = trouvees.map((v, i) => `<button type="button" data-i="${i}">${esc(v.nom)} (${esc(v.codeDepartement)})</button>`).join("") || `<button type="button" disabled>Aucune ville trouvée</button>`;
+    $("#propositions").hidden = false;
+  }), 250);
+});
+$("#propositions").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  const v = trouvees[+b.dataset.i];
+  if (!villes.some(x => x.nom === v.nom && x.departement === v.codeDepartement))
+    villes.push({nom: v.nom, lat: v.centre.coordinates[1], lon: v.centre.coordinates[0], departement: v.codeDepartement});
+  $("#ville").value = ""; $("#propositions").hidden = true; afficherVilles(); change(); $("#ville").focus();
+});
+$("#ville").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("#propositions [data-i]")?.click(); }
+  if (e.key === "Escape") $("#propositions").hidden = true;
+});
+$("#villes").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  villes.splice(+b.dataset.i, 1); afficherVilles(); change();
+});
+
+/* Fichiers et accès */
+$("#cv").addEventListener("change", essayer(async e => {
+  const f = e.target.files[0]; if (!f) return;
+  dire("Lecture du CV…");
+  const url = await new Promise((ok, ko) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => ko(new Error("Fichier illisible.")); l.readAsDataURL(f); });
+  const {texte} = await api("/api/configuration/cv", {contenu: url.split(",")[1]});
+  $("#cv_texte").value = texte;
+  await rafraichir();
+  dire(texte ? "CV reçu. Relis son texte ci-dessous." : "CV reçu, mais son texte est illisible (PDF en image) : écris-le dans la case.");
+}));
+$("#clientGoogle").addEventListener("change", essayer(async e => {
+  const f = e.target.files[0]; if (!f) return;
+  await api("/api/configuration/google", {contenu: await f.text()});
+  await rafraichir(); dire("Fichier Google reçu.");
+}));
+$("#enregistrerLba").addEventListener("click", essayer(async () => {
+  await api("/api/configuration/lba", {cle: $("#cleLba").value});
+  $("#cleLba").value = ""; await rafraichir(); dire("Jeton enregistré.");
+}));
+$("#connecter").addEventListener("click", essayer(async () => {
+  if (modifie) await enregistrer();
+  if (E.manques.length) return dire("Complète d'abord : " + E.manques.join(", ") + ".");
+  if (!E.acces.google_client) return dire("Donne d'abord le fichier JSON du client Google.");
+  await api("/api/action", {nom: "init"});
+  $("#connecter").disabled = true; $("#sortie").hidden = false;
+  $("#etatConnexion").textContent = "Si une fenêtre Google s'ouvre, autorise l'accès (5 minutes au plus).";
+  try {
+    let t;
+    do { await new Promise(r => setTimeout(r, 1200)); t = await api("/api/tache"); $("#sortie").textContent = t.sortie.join("\n"); } while (t.en_cours);
+    await rafraichir();
+    $("#etatConnexion").innerHTML = t.code === 0 ? `C'est prêt. <a href="/">Ouvrir mes candidatures</a>` : "La connexion a échoué : la raison est affichée ci-dessous.";
+  } finally { $("#connecter").disabled = false; }
+}));
+
+essayer(charger)();
+</script>
+</body>
+</html>
